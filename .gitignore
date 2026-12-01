@@ -1,0 +1,18 @@
+# результати збірки .net
+bin/
+obj/
+
+# файли visual studio
+.vs/
+*.user
+*.suo
+
+# локальні налаштування visual studio code
+.vscode/
+
+# системні файли
+Thumbs.db
+.DS_Store
+
+# скріншоти для звіту
+screens/

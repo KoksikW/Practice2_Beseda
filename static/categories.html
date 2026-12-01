@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- lang="uk" вказує мову сторінки для браузера й екранних читачів -->
+<html lang="uk">
+<head>
+    <!-- кодування utf-8, щоб коректно відображалась українська -->
+    <meta charset="utf-8" />
+    <!-- viewport потрібен для правильного масштабу на мобільних пристроях -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Категорії: КомпМаркет</title>
+    <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+<header>
+    <!-- меню навігації; клас active підсвічує поточну сторінку -->
+    <nav class="menu">
+        <a href="index.html">Головна</a>
+        <a href="products.html">Товари</a>
+        <a href="categories.html" class="active">Категорії</a>
+        <a href="about.html">Про нас</a>
+    </nav>
+</header>
+<main>
+    <h1>Категорії товарів</h1>
+    <p>Довідник груп, до яких належать товари вітрини. Категорію обирають у формі додавання товару.</p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>№</th><th>Назва</th><th>Опис</th><th>Товарів у вітрині</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Процесори</td><td>центральні процесори для настільних ПК</td><td class="num">2</td></tr>
+                <tr><td>2</td><td>Відеокарти</td><td>дискретні графічні адаптери</td><td class="num">1</td></tr>
+                <tr><td>3</td><td>Материнські плати</td><td>плати різних форматів і сокетів</td><td class="num">1</td></tr>
+                <tr><td>4</td><td>Оперативна пам'ять</td><td>модулі DDR4 і DDR5</td><td class="num">1</td></tr>
+                <tr><td>5</td><td>Накопичувачі</td><td>SSD та жорсткі диски</td><td class="num">1</td></tr>
+                <tr><td>6</td><td>Монітори</td><td>дисплеї для роботи та ігор</td><td class="num">1</td></tr>
+                <tr><td>7</td><td>Периферія</td><td>клавіатури, миші, гарнітури</td><td class="num">0</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer>&copy; 2026 КомпМаркет, інтернет-вітрина комп'ютерної техніки</footer>
+</body>
+</html>

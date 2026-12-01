@@ -1,0 +1,54 @@
+/* кольори сайту задано змінними, щоб змінювати їх в одному місці */
+:root {
+    --kolir-tekst: #1f2933;
+    --kolir-menu: #18222d;
+    --kolir-aktsent: #0f766e;
+    --kolir-aktyvne: #f5b63d;
+    --kolir-ramka: #d5dbe1;
+    --kolir-shapka-tablytsi: #e6ecf0;
+    --kolir-pomylka: #c62828;
+}
+
+/* border-box: padding і border входять у задану ширину елемента */
+*, *::before, *::after { box-sizing: border-box; }
+
+body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; color: var(--kolir-tekst); line-height: 1.5; }
+
+/* меню навігації: flex-wrap дозволяє пунктам переноситися на вузькому екрані */
+.menu { background: var(--kolir-menu); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.menu a { color: #fff; text-decoration: none; padding: 4px 0; }
+.menu a.active, .menu a:hover { color: var(--kolir-aktyvne); }
+
+/* основний вміст по центру з обмеженою шириною */
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+h1 { margin-top: 8px; }
+
+/* обгортка таблиці: на вузькому екрані таблиця прокручується вбік, а не ламає сторінку */
+.table-wrap { overflow-x: auto; margin-bottom: 24px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--kolir-ramka); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--kolir-shapka-tablytsi); }
+td.num { text-align: right; white-space: nowrap; }
+
+/* форма: сітка з двох колонок (підпис і поле) */
+form { display: grid; grid-template-columns: 180px 1fr; gap: 8px 12px; max-width: 560px; }
+input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--kolir-ramka); border-radius: 4px; width: 100%; }
+textarea { resize: vertical; }
+form button { grid-column: 2; justify-self: start; padding: 8px 20px; background: var(--kolir-aktsent); color: #fff; border: none; border-radius: 4px; font: inherit; cursor: pointer; }
+form button:hover { background: #0b5c56; }
+
+/* червона рамка лише для заповнених, але неправильних полів */
+input:not(:placeholder-shown):invalid { border-color: var(--kolir-pomylka); }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--kolir-aktyvne); outline-offset: 1px; }
+
+.hint { color: #52606d; font-size: 14px; }
+
+footer { text-align: center; padding: 12px; color: #6c757d; border-top: 1px solid var(--kolir-ramka); margin-top: 24px; }
+
+/* адаптивність: на екранах до 576px форма і меню стають в одну колонку (перевірка на 375px) */
+@media (max-width: 576px) {
+    .menu { flex-direction: column; gap: 2px; }
+    form { grid-template-columns: 1fr; }
+    form button { grid-column: 1; }
+    th, td { padding: 4px; font-size: 14px; }
+}

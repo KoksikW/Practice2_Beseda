@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- lang="uk" вказує мову сторінки для браузера й екранних читачів -->
+<html lang="uk">
+<head>
+    <!-- кодування utf-8, щоб коректно відображалась українська -->
+    <meta charset="utf-8" />
+    <!-- viewport потрібен для правильного масштабу на мобільних пристроях -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Товари: КомпМаркет</title>
+    <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+<header>
+    <!-- меню навігації; клас active підсвічує поточну сторінку -->
+    <nav class="menu">
+        <a href="index.html">Головна</a>
+        <a href="products.html" class="active">Товари</a>
+        <a href="categories.html">Категорії</a>
+        <a href="about.html">Про нас</a>
+    </nav>
+</header>
+<main>
+    <h1>Товари</h1>
+
+    <!-- table-wrap дає горизонтальну прокрутку таблиці на мобільних -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>№</th><th>Назва</th><th>Категорія</th><th>Ціна, грн</th><th>Кількість, шт.</th><th>Опис</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>AMD Ryzen 5 7600</td><td>Процесори</td><td class="num">8&nbsp;499</td><td class="num">14</td><td>6 ядер, 12 потоків, сокет AM5</td></tr>
+                <tr><td>2</td><td>Intel Core i5-13400F</td><td>Процесори</td><td class="num">8&nbsp;199</td><td class="num">9</td><td>10 ядер, сокет LGA1700, без вбудованої графіки</td></tr>
+                <tr><td>3</td><td>NVIDIA GeForce RTX 4060</td><td>Відеокарти</td><td class="num">15&nbsp;999</td><td class="num">6</td><td>8 ГБ GDDR6, для ігор у Full HD</td></tr>
+                <tr><td>4</td><td>ASUS PRIME B650M-K</td><td>Материнські плати</td><td class="num">5&nbsp;799</td><td class="num">11</td><td>формат mATX, сокет AM5, підтримка DDR5</td></tr>
+                <tr><td>5</td><td>Kingston Fury Beast 16 ГБ</td><td>Оперативна пам'ять</td><td class="num">2&nbsp;899</td><td class="num">32</td><td>DDR5, 5600 МГц, один модуль</td></tr>
+                <tr><td>6</td><td>Samsung 980 1 ТБ</td><td>Накопичувачі</td><td class="num">3&nbsp;999</td><td class="num">18</td><td>SSD NVMe M.2, швидке читання до 3500 МБ/с</td></tr>
+                <tr><td>7</td><td>LG 27MP400</td><td>Монітори</td><td class="num">6&nbsp;299</td><td class="num">7</td><td>27 дюймів, IPS, Full HD, 75 Гц</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section>
+        <h2>Додати товар</h2>
+        <!-- для перевірки передавання даних форма надсилається на httpbin.org;
+             щоб перевірити метод get, змініть method на "get" і action на "https://httpbin.org/get" -->
+        <form method="post" action="https://httpbin.org/post">
+            <label for="name">Назва *</label>
+            <!-- pattern: від 3 до 100 символів, лише літери, цифри, пробіл і дефіс; title показується як підказка при помилці -->
+            <input id="name" name="Name" type="text" required maxlength="100"
+                   pattern="[A-Za-zА-Яа-яІіЇїЄєҐґ0-9 \-]{3,100}"
+                   title="від 3 до 100 символів: літери, цифри, пробіл і дефіс" placeholder="наприклад, RTX 4060" />
+
+            <label for="cat">Категорія *</label>
+            <!-- value відповідає номеру категорії, саме його отримає сервер як CategoryId -->
+            <select id="cat" name="CategoryId" required>
+                <option value="1">Процесори</option>
+                <option value="2">Відеокарти</option>
+                <option value="3">Материнські плати</option>
+                <option value="4">Оперативна пам'ять</option>
+                <option value="5">Накопичувачі</option>
+                <option value="6">Монітори</option>
+                <option value="7">Периферія</option>
+            </select>
+
+            <label for="price">Ціна, грн *</label>
+            <!-- min і step: ціна не може бути від'ємною, дозволені копійки -->
+            <input id="price" name="Price" type="number" required min="0" max="1000000" step="0.01" />
+
+            <label for="qty">Кількість, шт. *</label>
+            <input id="qty" name="Quantity" type="number" required min="0" max="10000" step="1" value="1" />
+
+            <label for="descr">Опис</label>
+            <textarea id="descr" name="Description" rows="4" maxlength="500"></textarea>
+
+            <button type="submit">Зберегти</button>
+        </form>
+        <p class="hint">поля, позначені зірочкою, обов'язкові</p>
+    </section>
+</main>
+<footer>&copy; 2026 КомпМаркет, інтернет-вітрина комп'ютерної техніки</footer>
+</body>
+</html>

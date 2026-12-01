@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- lang="uk" вказує мову сторінки для браузера й екранних читачів -->
+<html lang="uk">
+<head>
+    <!-- кодування utf-8, щоб коректно відображалась українська -->
+    <meta charset="utf-8" />
+    <!-- viewport потрібен для правильного масштабу на мобільних пристроях -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Про нас: КомпМаркет</title>
+    <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+<header>
+    <!-- меню навігації; клас active підсвічує поточну сторінку -->
+    <nav class="menu">
+        <a href="index.html">Головна</a>
+        <a href="products.html">Товари</a>
+        <a href="categories.html">Категорії</a>
+        <a href="about.html" class="active">Про нас</a>
+    </nav>
+</header>
+<main>
+    <h1>Про нас</h1>
+    <p>КомпМаркет є навчальним проєктом: вебзастосунок інтернет-вітрини комп'ютерної техніки, який поступово розвивається протягом практикуму 2 на платформі ASP.NET Core Razor Pages.</p>
+
+    <section>
+        <h2>Контакти</h2>
+        <ul>
+            <li>електронна пошта: info@kompmarket.example</li>
+            <li>телефон: +380 00 000 00 00</li>
+            <li>графік роботи: щодня з 9:00 до 18:00</li>
+        </ul>
+    </section>
+
+    <!-- aside: додаткова інформація, не пов'язана безпосередньо з основним вмістом -->
+    <aside>
+        <p class="hint">автор проєкту: Беседа Матвєй, варіант 5.</p>
+    </aside>
+</main>
+<footer>&copy; 2026 КомпМаркет, інтернет-вітрина комп'ютерної техніки</footer>
+</body>
+</html>
