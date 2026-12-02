@@ -1,0 +1,22 @@
+@page "{category?}"
+@model TechStore.Pages.Categories.InfoModel
+@* необов'язковий параметр category: сторінка відкривається і без нього *@
+@{
+    ViewData["Title"] = "Інформація про категорію";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (string.IsNullOrWhiteSpace(Model.Category))
+{
+    @* параметр не передано: показуємо підказку та посилання-приклади *@
+    <p>Категорію не вказано. Додайте її назву в адресу, наприклад:</p>
+    <ul>
+        <li><a asp-page="/Categories/Info" asp-route-category="Processors">/Categories/Info/Processors</a></li>
+        <li><a asp-page="/Categories/Info" asp-route-category="Monitors">/Categories/Info/Monitors</a></li>
+    </ul>
+}
+else
+{
+    <p>Інформація про: @Model.Category</p>
+}

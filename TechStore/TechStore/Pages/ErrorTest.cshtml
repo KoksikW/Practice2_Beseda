@@ -1,0 +1,8 @@
+@page
+@model ErrorTestModel
+@{
+    ViewData["Title"] = "Тест помилки";
+}
+
+@* розмітка не відображається: виняток виникає в обробнику OnGet *@
+<h1>@ViewData["Title"]</h1>

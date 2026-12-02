@@ -1,0 +1,23 @@
+@page
+@model TechStore.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = "Товари";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@* дані поки статичні: динамічний список із бази буде реалізовано на наступних етапах практикуму *@
+<table class="table table-striped">
+    <thead>
+        <tr><th>№</th><th>Назва</th><th>Категорія</th><th>Ціна, грн</th><th>Кількість, шт.</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>1</td><td>AMD Ryzen 5 7600</td><td>Процесори</td><td>8 499</td><td>14</td></tr>
+        <tr><td>2</td><td>Intel Core i5-13400F</td><td>Процесори</td><td>8 199</td><td>9</td></tr>
+        <tr><td>3</td><td>NVIDIA GeForce RTX 4060</td><td>Відеокарти</td><td>15 999</td><td>6</td></tr>
+        <tr><td>4</td><td>ASUS PRIME B650M-K</td><td>Материнські плати</td><td>5 799</td><td>11</td></tr>
+        <tr><td>5</td><td>Kingston Fury Beast 16 ГБ</td><td>Оперативна пам'ять</td><td>2 899</td><td>32</td></tr>
+        <tr><td>6</td><td>Samsung 980 1 ТБ</td><td>Накопичувачі</td><td>3 999</td><td>18</td></tr>
+        <tr><td>7</td><td>LG 27MP400</td><td>Монітори</td><td>6 299</td><td>7</td></tr>
+    </tbody>
+</table>
