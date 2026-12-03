@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-@* мову сторінки змінено на українську *@
+@* мова сторінки *@
 <html lang="uk">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    @* назву в заголовку вкладки змінено на назву веб-ресурсу *@
+    @* заголовок вкладки: назва сторінки з ViewData і назва сайту *@
     <title>@ViewData["Title"] - КомпМаркет</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -12,46 +12,35 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        @* навігаційна панель: на екранах вужчих за md меню згортається в кнопку; колір задає клас app-navbar із site.css *@
+        <nav class="navbar navbar-expand-md navbar-dark app-navbar">
             <div class="container">
-                @* назва бренду в навігаційній панелі *@
                 <a class="navbar-brand" asp-area="" asp-page="/Index">КомпМаркет</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"
+                        aria-controls="mainMenu" aria-expanded="false" aria-label="Меню">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    @* пункти меню; тег-хелпер asp-page сам будує адресу сторінки *@
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Головна</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Products/Index">Товари</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Categories/Info">Категорії</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/About">Про нас</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Contacts">Контакти</a>
-                        </li>
-                    </ul>
+                <div class="collapse navbar-collapse" id="mainMenu">
+                    @* пункти меню винесено в часткове представлення Pages/Shared/_Menu.cshtml *@
+                    <partial name="_Menu" />
                 </div>
             </div>
         </nav>
     </header>
+
+    @* необов'язкова секція: сторінка може додати власний блок над основним вмістом *@
+    @await RenderSectionAsync("Header", required: false)
+
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-3 pt-3">
             @RenderBody()
         </main>
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - КомпМаркет, інтернет-вітрина комп'ютерної техніки
+            @* рік у підвалі обчислюється під час відображення сторінки *@
+            &copy; @DateTime.Now.Year - КомпМаркет, інтернет-вітрина комп'ютерної техніки
         </div>
     </footer>
 

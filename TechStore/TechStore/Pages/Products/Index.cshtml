@@ -1,23 +1,95 @@
 @page
 @model TechStore.Pages.Products.IndexModel
+@using System.Globalization
 @{
     ViewData["Title"] = "Товари";
+    // українська культура для форматування чисел (роздільники груп і дробової частини)
+    var ua = CultureInfo.GetCultureInfo("uk-UA");
 }
 
-<h1>@ViewData["Title"]</h1>
+@* заповнюємо необов'язкову секцію Header із макета *@
+@section Header {
+    <div class="bg-light border-bottom py-3">
+        <div class="container">
+            <h2 class="h5 mb-0">Каталог комп'ютерної техніки</h2>
+            <span class="text-muted">Товари, яких залишилося менше 5 одиниць, позначено як «Закінчується»</span>
+        </div>
+    </div>
+}
 
-@* дані поки статичні: динамічний список із бази буде реалізовано на наступних етапах практикуму *@
-<table class="table table-striped">
-    <thead>
-        <tr><th>№</th><th>Назва</th><th>Категорія</th><th>Ціна, грн</th><th>Кількість, шт.</th></tr>
-    </thead>
-    <tbody>
-        <tr><td>1</td><td>AMD Ryzen 5 7600</td><td>Процесори</td><td>8 499</td><td>14</td></tr>
-        <tr><td>2</td><td>Intel Core i5-13400F</td><td>Процесори</td><td>8 199</td><td>9</td></tr>
-        <tr><td>3</td><td>NVIDIA GeForce RTX 4060</td><td>Відеокарти</td><td>15 999</td><td>6</td></tr>
-        <tr><td>4</td><td>ASUS PRIME B650M-K</td><td>Материнські плати</td><td>5 799</td><td>11</td></tr>
-        <tr><td>5</td><td>Kingston Fury Beast 16 ГБ</td><td>Оперативна пам'ять</td><td>2 899</td><td>32</td></tr>
-        <tr><td>6</td><td>Samsung 980 1 ТБ</td><td>Накопичувачі</td><td>3 999</td><td>18</td></tr>
-        <tr><td>7</td><td>LG 27MP400</td><td>Монітори</td><td>6 299</td><td>7</td></tr>
-    </tbody>
-</table>
+@* кількість записів у заголовку сторінки *@
+<h1>Товари (@Model.ProductList.Count)</h1>
+
+@* перемикач подання; asp-route-view додає параметр ?view=... до адреси *@
+<div class="btn-group mb-3" role="group" aria-label="Подання">
+    <a class="btn btn-outline-primary @(Model.ViewMode == "table" ? "active" : "")"
+       asp-page="/Products/Index" asp-route-view="table">Таблиця</a>
+    <a class="btn btn-outline-primary @(Model.ViewMode == "cards" ? "active" : "")"
+       asp-page="/Products/Index" asp-route-view="cards">Картки</a>
+</div>
+
+@if (Model.ProductList.Count == 0)
+{
+    <div class="alert alert-info">Записів немає</div>
+}
+else if (Model.ViewMode == "cards")
+{
+    @* адаптивна сітка: 1 колонка на телефоні, 3 на комп'ютері *@
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var p in Model.ProductList)
+        {
+            <div class="col">
+                <partial name="_ProductCard" model="p" />
+            </div>
+        }
+    </div>
+}
+else
+{
+    @* table-responsive додає горизонтальну прокрутку на вузьких екранах *@
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Назва</th>
+                    <th>Категорія</th>
+                    <th class="text-end">Ціна, грн</th>
+                    <th class="text-end">Кількість</th>
+                    <th>Додано</th>
+                    <th>Опис</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.ProductList)
+                {
+                    @* умовне виділення рядка: клас table-warning для товарів, що закінчуються *@
+                    <tr class="@(p.IsLowStock ? "table-warning" : "")">
+                        <td>@p.Id</td>
+                        <td>@p.Name</td>
+                        <td>@p.CategoryName</td>
+                        <td class="text-end">@p.Price.ToString("N2", ua)</td>
+                        <td class="text-end">
+                            @p.Quantity
+                            @if (p.IsLowStock)
+                            {
+                                <span class="badge bg-danger">Закінчується</span>
+                            }
+                        </td>
+                        <td>@p.AddedOn.ToString("dd.MM.yyyy")</td>
+                        <td>@p.Description</td>
+                    </tr>
+                }
+            </tbody>
+            @* підсумковий рядок: значення обчислено в IndexModel засобами linq *@
+            <tfoot class="table-light fw-semibold">
+                <tr>
+                    <td colspan="3">Усього записів: @Model.ProductList.Count</td>
+                    <td class="text-end">Середня: @Model.AveragePrice.ToString("N2", ua)</td>
+                    <td class="text-end">Разом: @Model.TotalQuantity</td>
+                    <td colspan="2">Вартість залишків: @Model.StockValue.ToString("N2", ua) грн</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}

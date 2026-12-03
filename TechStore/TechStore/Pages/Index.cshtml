@@ -4,10 +4,40 @@
     ViewData["Title"] = "Головна";
 }
 
-<div class="text-center">
-    <h1 class="display-4">КомпМаркет</h1>
-    <p class="lead">Інтернет-вітрина комп'ютерної техніки: процесори, відеокарти, материнські плати, пам'ять, накопичувачі, монітори та периферія.</p>
-    <p>
-        <a class="btn btn-primary" asp-page="/Products/Index">Перейти до товарів</a>
-    </p>
+@* банер («герой») головної сторінки *@
+<div class="hero p-5 mb-4 rounded-3">
+    <h1 class="display-5 fw-bold">КомпМаркет</h1>
+    <p class="fs-5">Інтернет-вітрина комп'ютерної техніки: процесори, відеокарти, материнські плати, пам'ять, накопичувачі, монітори та периферія.</p>
+    <a class="btn btn-primary btn-lg" asp-page="/Products/Index">Перейти до товарів</a>
+</div>
+
+@* три картки-посилання на розділи сайту: 3 колонки на комп'ютері, 1 на телефоні *@
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Товари</h5>
+                <p class="card-text">Перелік техніки з цінами та кількістю на складі.</p>
+                <a class="btn btn-outline-primary" asp-page="/Products/Index">Відкрити</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Категорії</h5>
+                <p class="card-text">Групи товарів: процесори, відеокарти, монітори та інші.</p>
+                <a class="btn btn-outline-primary" asp-page="/Categories/Info">Відкрити</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Про нас</h5>
+                <p class="card-text">Інформація про магазин і його роботу.</p>
+                <a class="btn btn-outline-primary" asp-page="/About">Відкрити</a>
+            </div>
+        </div>
+    </div>
 </div>

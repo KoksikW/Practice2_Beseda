@@ -1,3 +1,4 @@
+/* базові налаштування шаблону проєкту */
 html {
   font-size: 14px;
 }
@@ -8,8 +9,9 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* рамка фокусу в кольорі сайту */
+.btn:focus, .btn:active:focus, .btn-link.nth-child(2):focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #aa74d1;
 }
 
 html {
@@ -19,4 +21,140 @@ html {
 
 body {
   margin-bottom: 60px;
+}
+
+/* власна кольорова схема сайту: фіолетовий акцент, світлий лавандовий фон */
+:root {
+  --kolir-akcent: #aa74d1;
+  --kolir-akcent-temnyj: #8f58b8;
+  --kolir-akcent-najtemnishyj: #6f3f94;
+  --kolir-fon: #faf7fc;
+  --kolir-fon-blok: #f1e8f8;
+  --kolir-ramka: #e4d9ee;
+  --kolir-tekst: #2e2a33;
+  --kolir-zagolovok: #5b3a78;
+  /* колір посилань і їхнього наведення у rgb для bootstrap */
+  --bs-link-color-rgb: 143, 88, 184;
+  --bs-link-hover-color-rgb: 111, 63, 148;
+}
+
+body {
+  background-color: var(--kolir-fon);
+  color: var(--kolir-tekst);
+}
+
+/* колір заголовків */
+h1, h2, h5 {
+  color: var(--kolir-zagolovok);
+}
+
+/* навігаційна панель у фіолетовому кольорі */
+.app-navbar {
+  background-color: var(--kolir-akcent);
+}
+
+.navbar-dark .navbar-brand {
+  color: #fff;
+  font-weight: 700;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.navbar-dark .navbar-nav .nav-link:hover {
+  color: #fff;
+}
+
+/* пункт меню, що відповідає поточній сторінці */
+.navbar-dark .navbar-nav .nav-link.active {
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 #fff;
+}
+
+/* головна кнопка */
+.btn-primary {
+  --bs-btn-bg: var(--kolir-akcent);
+  --bs-btn-border-color: var(--kolir-akcent);
+  --bs-btn-hover-bg: var(--kolir-akcent-temnyj);
+  --bs-btn-hover-border-color: var(--kolir-akcent-temnyj);
+  --bs-btn-active-bg: var(--kolir-akcent-najtemnishyj);
+  --bs-btn-active-border-color: var(--kolir-akcent-najtemnishyj);
+  --bs-btn-disabled-bg: var(--kolir-akcent);
+  --bs-btn-disabled-border-color: var(--kolir-akcent);
+  --bs-btn-focus-shadow-rgb: 170, 116, 209;
+}
+
+/* контурна кнопка (перемикач подання, посилання на картках) */
+.btn-outline-primary {
+  --bs-btn-color: var(--kolir-akcent-temnyj);
+  --bs-btn-border-color: var(--kolir-akcent);
+  --bs-btn-hover-bg: var(--kolir-akcent);
+  --bs-btn-hover-border-color: var(--kolir-akcent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--kolir-akcent);
+  --bs-btn-active-border-color: var(--kolir-akcent);
+  --bs-btn-active-color: #fff;
+  --bs-btn-focus-shadow-rgb: 170, 116, 209;
+}
+
+/* банер головної сторінки: градієнтний фон */
+.hero {
+  background: linear-gradient(135deg, #f6eefb, #e3d1f1);
+  border: 1px solid var(--kolir-ramka);
+}
+
+/* картки: біле тло, ніжна рамка, плавне підняття з тінню при наведенні */
+.card {
+  border-color: var(--kolir-ramka);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 0.5rem 1rem rgba(111, 63, 148, 0.18) !important;
+  transform: translateY(-2px);
+}
+
+/* таблиця: шапка, смуги та виділення рядків за правилом «Закінчується» */
+.table {
+  --bs-table-striped-bg: rgba(170, 116, 209, 0.07);
+  --bs-table-hover-bg: rgba(170, 116, 209, 0.14);
+}
+
+.table thead th {
+  background-color: #f3ecf8;
+  color: var(--kolir-zagolovok);
+}
+
+.table-warning {
+  --bs-table-bg: #fff3c4;
+  --bs-table-striped-bg: #fbebb0;
+  --bs-table-hover-bg: #f8e59f;
+  --bs-table-border-color: #ecd98f;
+  color: #000;
+}
+
+/* світлі блоки (секція Header, підсумковий рядок) і повідомлення */
+.bg-light,
+.table-light {
+  background-color: var(--kolir-fon-blok) !important;
+}
+
+.alert-info {
+  --bs-alert-bg: var(--kolir-fon-blok);
+  --bs-alert-border-color: #d9c3ea;
+  --bs-alert-color: var(--kolir-zagolovok);
+}
+
+/* підвал */
+.footer {
+  background-color: #f3ecf8;
+}
+
+/* на вузьких екранах зменшуємо шрифт таблиці */
+@media (max-width: 575.98px) {
+  .table {
+    font-size: 0.875rem;
+  }
 }

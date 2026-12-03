@@ -1,0 +1,31 @@
+@model Product
+@using System.Globalization
+@{
+    var ua = CultureInfo.GetCultureInfo("uk-UA");
+}
+
+@* часткове представлення картки товару; модель передається атрибутом model тега partial *@
+<div class="card h-100 shadow-sm product-card @(Model.IsLowStock ? "border-warning" : "")">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Name</h5>
+        <h6 class="card-subtitle mb-2 text-muted">@Model.CategoryName</h6>
+        <p class="card-text">@Model.Description</p>
+    </div>
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Ціна</span>
+            <strong>@Model.Price.ToString("N2", ua) грн</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Кількість</span>
+            <span>
+                @Model.Quantity
+                @if (Model.IsLowStock)
+                {
+                    <span class="badge bg-danger">Закінчується</span>
+                }
+            </span>
+        </li>
+    </ul>
+    <div class="card-footer text-muted small">Додано: @Model.AddedOn.ToString("dd.MM.yyyy")</div>
+</div>
