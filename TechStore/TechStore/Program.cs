@@ -1,8 +1,15 @@
+// простір імен для класів культури (мови й формату чисел)
+using System.Globalization;
+// простір імен для налаштування культури запиту
+using Microsoft.AspNetCore.Localization;
+
 // створюємо будівельник застосунку; він завантажує конфігурацію, налаштовує журналювання і вебсервер kestrel
 var builder = WebApplication.CreateBuilder(args);
 
 // реєструємо в контейнері залежностей сервіси, потрібні для роботи сторінок razor
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages()
+    // не вважаємо поля типу string без знака «?» обов'язковими автоматично: обов'язковість задамо в день 5 атрибутами
+    .AddMvcOptions(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 
 // будуємо застосунок; після цього рядка нові сервіси вже не додаються
 var app = builder.Build();
@@ -33,6 +40,16 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 // віддаємо статичні файли з папки wwwroot і завершуємо обробку, якщо файл знайдено
 app.UseStaticFiles();
+
+// фіксуємо культуру запиту en-US: поле type="number" надсилає дробові числа з крапкою (899.50),
+// а прив'язка моделі за культури uk-UA очікувала б кому
+var requestCulture = new CultureInfo("en-US");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(requestCulture),
+    SupportedCultures = new List<CultureInfo> { requestCulture },
+    SupportedUICultures = new List<CultureInfo> { requestCulture }
+});
 
 // визначаємо, яка кінцева точка відповідає адресі запиту
 app.UseRouting();

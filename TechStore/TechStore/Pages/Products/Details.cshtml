@@ -1,0 +1,42 @@
+@page "{id:int}"
+@model TechStore.Pages.Products.DetailsModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var ua = CultureInfo.GetCultureInfo("uk-UA");
+}
+
+<h1 class="h3">@Model.Product.Name</h1>
+
+@* список «термін – значення» з усіма полями товару *@
+<dl class="row">
+    <dt class="col-sm-3">Категорія</dt>
+    <dd class="col-sm-9">@Model.Product.CategoryName</dd>
+
+    <dt class="col-sm-3">Ціна</dt>
+    <dd class="col-sm-9">@Model.Product.Price.ToString("N2", ua) грн</dd>
+
+    <dt class="col-sm-3">Кількість на складі</dt>
+    <dd class="col-sm-9">
+        @Model.Product.Quantity
+        @if (Model.Product.IsLowStock)
+        {
+            <span class="badge bg-danger">Закінчується</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Додано</dt>
+    <dd class="col-sm-9">@Model.Product.AddedOn.ToString("dd.MM.yyyy")</dd>
+
+    <dt class="col-sm-3">Опис</dt>
+    <dd class="col-sm-9">@Model.Product.Description</dd>
+</dl>
+
+<div class="d-flex flex-wrap gap-2">
+    <a asp-page="Index" class="btn btn-secondary">До списку</a>
+
+    @* форма з іменованим обробником AddToCart: asp-route-id передає номер товару *@
+    <form method="post" asp-page-handler="AddToCart" asp-route-id="@Model.Product.Id">
+        <button type="submit" class="btn btn-primary">Додати до кошика</button>
+    </form>
+</div>

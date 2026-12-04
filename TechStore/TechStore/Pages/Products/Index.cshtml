@@ -20,13 +20,33 @@
 @* кількість записів у заголовку сторінки *@
 <h1>Товари (@Model.ProductList.Count)</h1>
 
-@* перемикач подання; asp-route-view додає параметр ?view=... до адреси *@
-<div class="btn-group mb-3" role="group" aria-label="Подання">
-    <a class="btn btn-outline-primary @(Model.ViewMode == "table" ? "active" : "")"
-       asp-page="/Products/Index" asp-route-view="table">Таблиця</a>
-    <a class="btn btn-outline-primary @(Model.ViewMode == "cards" ? "active" : "")"
-       asp-page="/Products/Index" asp-route-view="cards">Картки</a>
+@* панель дій: перемикач подання, кнопка додавання та експорт у csv *@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    @* перемикач подання; asp-route-view додає параметр ?view=... до адреси, asp-route-search зберігає пошук *@
+    <div class="btn-group" role="group" aria-label="Подання">
+        <a class="btn btn-outline-primary @(Model.ViewMode == "table" ? "active" : "")"
+           asp-page="/Products/Index" asp-route-view="table" asp-route-search="@Model.Search">Таблиця</a>
+        <a class="btn btn-outline-primary @(Model.ViewMode == "cards" ? "active" : "")"
+           asp-page="/Products/Index" asp-route-view="cards" asp-route-search="@Model.Search">Картки</a>
+    </div>
+
+    <a class="btn btn-primary" asp-page="Create">Додати товар</a>
+
+    @* asp-page-handler додає параметр ?handler=Export, за яким викликається метод OnGetExport *@
+    <a class="btn btn-outline-primary" asp-page-handler="Export" asp-route-search="@Model.Search">Експорт у CSV</a>
 </div>
+
+@* форма простого пошуку методом get: текст потрапляє в рядок запиту (?search=...) *@
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="view" value="@Model.ViewMode" />
+    <div class="col-12 col-sm-8 col-md-5">
+        <input asp-for="Search" class="form-control" placeholder="Пошук за назвою" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Знайти</button>
+        <a class="btn btn-link" asp-page="/Products/Index" asp-route-view="@Model.ViewMode">Скинути</a>
+    </div>
+</form>
 
 @if (Model.ProductList.Count == 0)
 {
@@ -58,6 +78,7 @@ else
                     <th class="text-end">Кількість</th>
                     <th>Додано</th>
                     <th>Опис</th>
+                    <th>Дії</th>
                 </tr>
             </thead>
             <tbody>
@@ -78,6 +99,16 @@ else
                         </td>
                         <td>@p.AddedOn.ToString("dd.MM.yyyy")</td>
                         <td>@p.Description</td>
+                        <td class="text-nowrap">
+                            @* посилання на сторінку «Деталі»: asp-route-id підставляє номер у маршрут /Products/Details/{id} *@
+                            <a asp-page="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+
+                            @* форма з іменованим обробником Delete; confirm просить підтвердити видалення *@
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id" class="d-inline"
+                                  onsubmit="return confirm('Видалити запис?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -87,7 +118,7 @@ else
                     <td colspan="3">Усього записів: @Model.ProductList.Count</td>
                     <td class="text-end">Середня: @Model.AveragePrice.ToString("N2", ua)</td>
                     <td class="text-end">Разом: @Model.TotalQuantity</td>
-                    <td colspan="2">Вартість залишків: @Model.StockValue.ToString("N2", ua) грн</td>
+                    <td colspan="3">Вартість залишків: @Model.StockValue.ToString("N2", ua) грн</td>
                 </tr>
             </tfoot>
         </table>

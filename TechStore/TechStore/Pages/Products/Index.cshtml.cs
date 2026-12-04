@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using TechStore.Models;
 
@@ -10,6 +13,10 @@ public class IndexModel : PageModel
 
     // поточне подання: "table" або "cards"
     public string ViewMode { get; private set; } = "table";
+
+    // текст пошуку з рядка запиту (?search=...); SupportsGet дозволяє прив'язку для get-запитів
+    [BindProperty(SupportsGet = true)]
+    public string? Search { get; set; }
 
     // підсумки, обчислені засобами linq
     public int TotalQuantity { get; private set; }
@@ -24,18 +31,8 @@ public class IndexModel : PageModel
 
         if (!empty)
         {
-            // тестові дані в пам'яті (до підключення бази даних)
-            ProductList = new List<Product>
-            {
-                new() { Id = 1, Name = "AMD Ryzen 5 7600", CategoryName = "Процесори", Price = 8499m, Quantity = 14, Description = "6 ядер, 12 потоків, сокет AM5", AddedOn = new DateTime(2026, 9, 12) },
-                new() { Id = 2, Name = "Intel Core i5-13400F", CategoryName = "Процесори", Price = 8199m, Quantity = 9, Description = "10 ядер, сокет LGA1700", AddedOn = new DateTime(2026, 9, 20) },
-                new() { Id = 3, Name = "NVIDIA GeForce RTX 4060", CategoryName = "Відеокарти", Price = 15999m, Quantity = 3, Description = "8 ГБ GDDR6, для ігор у Full HD", AddedOn = new DateTime(2026, 10, 3) },
-                new() { Id = 4, Name = "ASUS PRIME B650M-K", CategoryName = "Материнські плати", Price = 5799m, Quantity = 11, Description = "формат mATX, сокет AM5, DDR5", AddedOn = new DateTime(2026, 10, 15) },
-                new() { Id = 5, Name = "Kingston Fury Beast 16 ГБ", CategoryName = "Оперативна пам'ять", Price = 2899m, Quantity = 32, Description = "DDR5, 5600 МГц, один модуль", AddedOn = new DateTime(2026, 10, 28) },
-                new() { Id = 6, Name = "Samsung 980 1 ТБ", CategoryName = "Накопичувачі", Price = 3999m, Quantity = 18, Description = "SSD NVMe M.2, читання до 3500 МБ/с", AddedOn = new DateTime(2026, 11, 5) },
-                new() { Id = 7, Name = "LG 27MP400", CategoryName = "Монітори", Price = 6299m, Quantity = 4, Description = "27 дюймів, IPS, Full HD, 75 Гц", AddedOn = new DateTime(2026, 11, 14) },
-                new() { Id = 8, Name = "Logitech G102", CategoryName = "Периферія", Price = 899.50m, Quantity = 25, Description = "ігрова миша, 8000 DPI", AddedOn = new DateTime(2026, 11, 22) }
-            };
+            // дані беремо зі сховища; якщо задано пошук, лишаємо товари з відповідною назвою
+            ProductList = FindProducts();
         }
 
         // підсумки обчислюємо лише для непорожнього списку (Average для порожнього кидає виняток)
@@ -45,5 +42,67 @@ public class IndexModel : PageModel
             AveragePrice = ProductList.Average(p => p.Price);
             StockValue = ProductList.Sum(p => p.Price * p.Quantity);
         }
+    }
+
+    // іменований обробник видалення: викликається post-запитом із параметром handler=Delete
+    public IActionResult OnPostDelete(int id)
+    {
+        // повідомлення для сторінки, на яку виконаємо перенаправлення
+        TempData["Message"] = ProductStore.Remove(id) ? "Запис видалено." : "Запис не знайдено.";
+        // шаблон post-redirect-get: після зміни даних перенаправляємо на цю саму сторінку
+        return RedirectToPage();
+    }
+
+    // іменований обробник експорту: get-запит із параметром handler=Export повертає файл csv
+    public IActionResult OnGetExport()
+    {
+        var ua = CultureInfo.GetCultureInfo("uk-UA");
+        var sb = new StringBuilder();
+
+        // перший рядок файлу: назви стовпців, розділювач «;»
+        sb.AppendLine("№;Назва;Категорія;Ціна, грн;Кількість;Додано;Опис");
+
+        foreach (var p in FindProducts())
+        {
+            sb.AppendLine(string.Join(";",
+                p.Id,
+                CsvCell(p.Name),
+                CsvCell(p.CategoryName),
+                p.Price.ToString("F2", ua),
+                p.Quantity,
+                p.AddedOn.ToString("dd.MM.yyyy"),
+                CsvCell(p.Description)));
+        }
+
+        // кодування utf-8 з bom (три службові байти на початку), щоб excel правильно прочитав кирилицю
+        var utf8Bom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+        var bytes = utf8Bom.GetPreamble().Concat(utf8Bom.GetBytes(sb.ToString())).ToArray();
+
+        return File(bytes, "text/csv", "products.csv");
+    }
+
+    // вибирає зі сховища товари, назва яких містить текст пошуку (без урахування регістру)
+    private List<Product> FindProducts()
+    {
+        var items = ProductStore.GetAll().AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(Search))
+        {
+            var text = Search.Trim();
+            items = items.Where(p => p.Name.Contains(text, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return items.ToList();
+    }
+
+    // готує текст до запису в csv: значення з «;», лапками чи переносом рядка беремо в лапки
+    private static string CsvCell(string? value)
+    {
+        value ??= "";
+        if (value.IndexOfAny(new[] { ';', '"', '\r', '\n' }) >= 0)
+        {
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+        return value;
     }
 }

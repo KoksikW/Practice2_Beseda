@@ -19,8 +19,27 @@ html {
   min-height: 100%;
 }
 
+/* сторінка займає всю висоту вікна, а підвал притиснутий донизу без абсолютного позиціювання */
 body {
-  margin-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin-bottom: 0;
+}
+
+/* основний вміст займає вільне місце між меню та підвалом */
+body > .container {
+  flex: 1 0 auto;
+}
+
+/* підвал: шаблон задає йому position: absolute і white-space: nowrap, через що довгий текст виходив
+   за ширину телефону і з'являлася горизонтальна прокрутка; тут це скасовано (!important перебиває стилі шаблону) */
+footer.footer {
+  position: static !important;
+  width: 100% !important;
+  white-space: normal !important;
+  line-height: 1.4 !important;
+  padding: 1rem 0;
 }
 
 /* власна кольорова схема сайту: фіолетовий акцент, світлий лавандовий фон */
@@ -33,9 +52,6 @@ body {
   --kolir-ramka: #e4d9ee;
   --kolir-tekst: #2e2a33;
   --kolir-zagolovok: #5b3a78;
-  /* колір посилань і їхнього наведення у rgb для bootstrap */
-  --bs-link-color-rgb: 143, 88, 184;
-  --bs-link-hover-color-rgb: 111, 63, 148;
 }
 
 body {
@@ -73,30 +89,118 @@ h1, h2, h5 {
   box-shadow: inset 0 -3px 0 #fff;
 }
 
-/* головна кнопка */
+/* посилання: у bootstrap 5.1 колір задається прямо, а не змінними */
+a {
+  color: var(--kolir-akcent-temnyj);
+}
+
+a:hover {
+  color: var(--kolir-akcent-najtemnishyj);
+}
+
+.btn-link {
+  color: var(--kolir-akcent-temnyj);
+}
+
+.btn-link:hover,
+.btn-link:focus {
+  color: var(--kolir-akcent-najtemnishyj);
+}
+
+/* головна кнопка; у bootstrap 5.1 змінні --bs-btn-* не діють, тому властивості задано прямо для кожного стану */
 .btn-primary {
-  --bs-btn-bg: var(--kolir-akcent);
-  --bs-btn-border-color: var(--kolir-akcent);
-  --bs-btn-hover-bg: var(--kolir-akcent-temnyj);
-  --bs-btn-hover-border-color: var(--kolir-akcent-temnyj);
-  --bs-btn-active-bg: var(--kolir-akcent-najtemnishyj);
-  --bs-btn-active-border-color: var(--kolir-akcent-najtemnishyj);
-  --bs-btn-disabled-bg: var(--kolir-akcent);
-  --bs-btn-disabled-border-color: var(--kolir-akcent);
-  --bs-btn-focus-shadow-rgb: 170, 116, 209;
+  color: #fff;
+  background-color: var(--kolir-akcent);
+  border-color: var(--kolir-akcent);
+}
+
+.btn-primary:hover {
+  color: #fff;
+  background-color: var(--kolir-akcent-temnyj);
+  border-color: var(--kolir-akcent-temnyj);
+}
+
+.btn-check:focus + .btn-primary,
+.btn-primary:focus {
+  color: #fff;
+  background-color: var(--kolir-akcent-temnyj);
+  border-color: var(--kolir-akcent-temnyj);
+}
+
+.btn-check:focus + .btn-primary {
+  box-shadow: 0 0 0 0.25rem rgba(170, 116, 209, 0.5);
+}
+
+.btn-check:checked + .btn-primary,
+.btn-check:active + .btn-primary,
+.btn-primary:active,
+.btn-primary.active,
+.show > .btn-primary.dropdown-toggle {
+  color: #fff;
+  background-color: var(--kolir-akcent-najtemnishyj);
+  border-color: var(--kolir-akcent-najtemnishyj);
+}
+
+.btn-check:checked:focus + .btn-primary,
+.btn-check:active:focus + .btn-primary,
+.btn-primary:active:focus,
+.btn-primary.active:focus,
+.show > .btn-primary.dropdown-toggle:focus {
+  box-shadow: 0 0 0 0.25rem rgba(170, 116, 209, 0.5);
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+  color: #fff;
+  background-color: var(--kolir-akcent);
+  border-color: var(--kolir-akcent);
 }
 
 /* контурна кнопка (перемикач подання, посилання на картках) */
 .btn-outline-primary {
-  --bs-btn-color: var(--kolir-akcent-temnyj);
-  --bs-btn-border-color: var(--kolir-akcent);
-  --bs-btn-hover-bg: var(--kolir-akcent);
-  --bs-btn-hover-border-color: var(--kolir-akcent);
-  --bs-btn-hover-color: #fff;
-  --bs-btn-active-bg: var(--kolir-akcent);
-  --bs-btn-active-border-color: var(--kolir-akcent);
-  --bs-btn-active-color: #fff;
-  --bs-btn-focus-shadow-rgb: 170, 116, 209;
+  color: var(--kolir-akcent-temnyj);
+  border-color: var(--kolir-akcent);
+}
+
+.btn-outline-primary:hover {
+  color: #fff;
+  background-color: var(--kolir-akcent);
+  border-color: var(--kolir-akcent);
+}
+
+.btn-check:focus + .btn-outline-primary,
+.btn-outline-primary:focus {
+  color: #fff;
+  background-color: var(--kolir-akcent);
+  border-color: var(--kolir-akcent);
+}
+
+.btn-check:focus + .btn-outline-primary {
+  box-shadow: 0 0 0 0.25rem rgba(170, 116, 209, 0.5);
+}
+
+.btn-check:checked + .btn-outline-primary,
+.btn-check:active + .btn-outline-primary,
+.btn-outline-primary:active,
+.btn-outline-primary.active,
+.btn-outline-primary.dropdown-toggle.show {
+  color: #fff;
+  background-color: var(--kolir-akcent);
+  border-color: var(--kolir-akcent);
+}
+
+.btn-check:checked:focus + .btn-outline-primary,
+.btn-check:active:focus + .btn-outline-primary,
+.btn-outline-primary:active:focus,
+.btn-outline-primary.active:focus,
+.btn-outline-primary.dropdown-toggle.show:focus {
+  box-shadow: 0 0 0 0.25rem rgba(170, 116, 209, 0.5);
+}
+
+.btn-outline-primary:disabled,
+.btn-outline-primary.disabled {
+  color: var(--kolir-akcent-temnyj);
+  background-color: transparent;
 }
 
 /* банер головної сторінки: градієнтний фон */
@@ -142,9 +246,9 @@ h1, h2, h5 {
 }
 
 .alert-info {
-  --bs-alert-bg: var(--kolir-fon-blok);
-  --bs-alert-border-color: #d9c3ea;
-  --bs-alert-color: var(--kolir-zagolovok);
+  color: var(--kolir-zagolovok);
+  background-color: var(--kolir-fon-blok);
+  border-color: #d9c3ea;
 }
 
 /* підвал */
