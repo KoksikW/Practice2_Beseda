@@ -8,8 +8,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 // реєструємо в контейнері залежностей сервіси, потрібні для роботи сторінок razor
 builder.Services.AddRazorPages()
-    // не вважаємо поля типу string без знака «?» обов'язковими автоматично: обов'язковість задамо в день 5 атрибутами
-    .AddMvcOptions(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+    .AddMvcOptions(options =>
+    {
+        // не вважаємо поля типу string без знака «?» обов'язковими автоматично: обов'язковість задано атрибутами [Required]
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+        // повідомлення прив'язки моделі українською (порожнє або нечислове значення в числовому полі)
+        options.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(_ => "Вкажіть значення.");
+        options.ModelBindingMessageProvider.SetValueMustBeANumberAccessor(field => $"Поле «{field}» має бути числом.");
+        options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((value, field) => $"Значення «{value}» некоректне для поля «{field}».");
+        options.ModelBindingMessageProvider.SetValueIsInvalidAccessor(value => $"Значення «{value}» некоректне.");
+    });
 
 // будуємо застосунок; після цього рядка нові сервіси вже не додаються
 var app = builder.Build();

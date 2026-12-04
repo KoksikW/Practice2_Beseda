@@ -34,6 +34,7 @@
 
 <div class="d-flex flex-wrap gap-2">
     <a asp-page="Index" class="btn btn-secondary">До списку</a>
+    <a asp-page="Edit" asp-route-id="@Model.Product.Id" class="btn btn-outline-primary">Редагувати</a>
 
     @* форма з іменованим обробником AddToCart: asp-route-id передає номер товару *@
     <form method="post" asp-page-handler="AddToCart" asp-route-id="@Model.Product.Id">

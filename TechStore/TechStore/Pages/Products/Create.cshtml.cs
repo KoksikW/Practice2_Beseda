@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using TechStore.Models;
 
 namespace TechStore.Pages.Products;
@@ -11,40 +10,25 @@ public class CreateModel : PageModel
     [BindProperty]
     public Product Product { get; set; } = new();
 
-    // елементи випадного списку категорій
-    public List<SelectListItem> CategoryItems =>
-        ProductStore.Categories.Select(c => new SelectListItem(c, c)).ToList();
-
     // get-запит: просто показуємо порожню форму
     public void OnGet() { }
 
     // post-запит: перевіряємо дані і додаємо товар
     public IActionResult OnPost()
     {
-        // обов'язкова перевірка варіанта 5: кількість не може бути від'ємною
-        if (Product.Quantity < 0)
+        // перша перевірка: правила з атрибутів Data Annotations; є помилки, тож показуємо форму з повідомленнями
+        if (!ModelState.IsValid) return Page();
+
+        // друга перевірка: унікальність артикула; правило не описати атрибутом, бо потрібне звернення до сховища
+        if (ProductStore.SkuExists(Product.Sku))
         {
-            ModelState.AddModelError("Product.Quantity", "Кількість не може бути від'ємною.");
+            // помилка поля: з'являється під полем «Артикул»
+            ModelState.AddModelError("Product.Sku", "Товар із таким артикулом уже існує.");
+            // помилка всієї форми (порожній ключ): виводиться в asp-validation-summary
+            ModelState.AddModelError(string.Empty, $"Збереження неможливе: артикул {Product.Sku} уже використовується іншим товаром.");
         }
 
-        // мінімальні перевірки обов'язкових текстових полів (повну валідацію зробимо в день 5)
-        if (string.IsNullOrWhiteSpace(Product.Name))
-        {
-            ModelState.AddModelError("Product.Name", "Вкажіть назву товару.");
-        }
-        if (string.IsNullOrWhiteSpace(Product.CategoryName))
-        {
-            ModelState.AddModelError("Product.CategoryName", "Оберіть категорію.");
-        }
-
-        // є помилки: показуємо форму повторно з уже введеними значеннями
-        if (ModelState.ErrorCount > 0)
-        {
-            return Page();
-        }
-
-        // порожній опис зберігаємо як порожній рядок, а не null
-        Product.Description ??= "";
+        if (!ModelState.IsValid) return Page();
 
         ProductStore.Add(Product);
 

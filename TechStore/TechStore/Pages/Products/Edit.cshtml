@@ -1,0 +1,22 @@
+@page "{id:int}"
+@model TechStore.Pages.Products.EditModel
+@{
+    ViewData["Title"] = "Редагування товару";
+}
+
+<h1 class="h3">Редагування товару</h1>
+
+@* форма без action надсилається на ту саму адресу, тому номер товару лишається в маршруті *@
+<form method="post" class="col-md-6" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    @* ті самі поля, що й на сторінці створення, – спільне часткове представлення *@
+    <partial name="_Form" for="Product" />
+
+    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+    <a asp-page="Index" class="btn btn-link">Скасувати</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
