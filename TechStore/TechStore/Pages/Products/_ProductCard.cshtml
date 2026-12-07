@@ -8,10 +8,14 @@
 <div class="card h-100 shadow-sm product-card @(Model.IsLowStock ? "border-warning" : "")">
     <div class="card-body">
         <h5 class="card-title">@Model.Name</h5>
-        <h6 class="card-subtitle mb-2 text-muted">@Model.CategoryName</h6>
+        <h6 class="card-subtitle mb-2 text-muted">@Model.Category?.Name</h6>
         <p class="card-text">@Model.Description</p>
     </div>
     <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Артикул</span>
+            <span>@Model.Sku</span>
+        </li>
         <li class="list-group-item d-flex justify-content-between">
             <span>Ціна</span>
             <strong>@Model.Price.ToString("N2", ua) грн</strong>

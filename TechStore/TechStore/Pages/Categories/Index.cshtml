@@ -1,0 +1,31 @@
+@page
+@model TechStore.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "Категорії";
+}
+
+<h1 class="h3">Категорії товарів</h1>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Назва</th>
+                <th>Опис</th>
+                <th class="text-end">Товарів</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model.Rows)
+            {
+                <tr>
+                    <td>@c.Id</td>
+                    <td>@c.Name</td>
+                    <td>@c.Description</td>
+                    <td class="text-end">@c.ProductCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

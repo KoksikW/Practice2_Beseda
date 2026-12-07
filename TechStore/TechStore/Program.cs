@@ -2,6 +2,10 @@
 using System.Globalization;
 // простір імен для налаштування культури запиту
 using Microsoft.AspNetCore.Localization;
+// простір імен ef core (метод UseSqlServer)
+using Microsoft.EntityFrameworkCore;
+// простір імен із класом контексту бази даних
+using TechStore.Data;
 
 // створюємо будівельник застосунку; він завантажує конфігурацію, налаштовує журналювання і вебсервер kestrel
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +22,10 @@ builder.Services.AddRazorPages()
         options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((value, field) => $"Значення «{value}» некоректне для поля «{field}».");
         options.ModelBindingMessageProvider.SetValueIsInvalidAccessor(value => $"Значення «{value}» некоректне.");
     });
+
+// реєструємо контекст бази даних: провайдер sql server і рядок підключення з appsettings.json (час життя Scoped: один екземпляр на запит)
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // будуємо застосунок; після цього рядка нові сервіси вже не додаються
 var app = builder.Build();

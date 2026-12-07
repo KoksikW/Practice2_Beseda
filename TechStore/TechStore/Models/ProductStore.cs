@@ -1,6 +1,6 @@
 namespace TechStore.Models;
 
-// статичне сховище товарів у пам'яті; тимчасово замінює базу даних (її буде підключено в день 6)
+// статичне сховище товарів у пам'яті; після дня 6 його використовують лише сторінки Details, Create і Edit (у день 7 їх буде переписано на базу даних)
 public static class ProductStore
 {
     // допустимі назви категорій для списку у формі додавання
@@ -20,7 +20,9 @@ public static class ProductStore
         new() { Id = 5, Name = "Kingston Fury Beast 16 ГБ", Sku = "RAM-0001", CategoryName = "Оперативна пам'ять", Price = 2899m, Quantity = 32, Description = "DDR5, 5600 МГц, один модуль", AddedOn = new DateTime(2026, 10, 28) },
         new() { Id = 6, Name = "Samsung 980 1 ТБ", Sku = "SSD-0001", CategoryName = "Накопичувачі", Price = 3999m, Quantity = 18, Description = "SSD NVMe M.2, читання до 3500 МБ/с", AddedOn = new DateTime(2026, 11, 5) },
         new() { Id = 7, Name = "LG 27MP400", Sku = "MON-0001", CategoryName = "Монітори", Price = 6299m, Quantity = 4, Description = "27 дюймів, IPS, Full HD, 75 Гц", AddedOn = new DateTime(2026, 11, 14) },
-        new() { Id = 8, Name = "Logitech G102", Sku = "MSE-0001", CategoryName = "Периферія", Price = 899.50m, Quantity = 25, Description = "ігрова миша, 8000 DPI", AddedOn = new DateTime(2026, 11, 22) }
+        new() { Id = 8, Name = "Logitech G102", Sku = "MSE-0001", CategoryName = "Периферія", Price = 899.50m, Quantity = 25, Description = "ігрова миша, 8000 DPI", AddedOn = new DateTime(2026, 11, 22) },
+        new() { Id = 9, Name = "Corsair K70 RGB Pro", Sku = "KBD-0001", CategoryName = "Периферія", Price = 5499m, Quantity = 7, Description = "механічна клавіатура з RGB-підсвічуванням", AddedOn = new DateTime(2026, 11, 26) },
+        new() { Id = 10, Name = "Seagate Barracuda 2 ТБ", Sku = "HDD-0001", CategoryName = "Накопичувачі", Price = 2299m, Quantity = 2, Description = "жорсткий диск 3,5 дюйма, 7200 об/хв", AddedOn = new DateTime(2026, 11, 28) }
     };
 
     // усі товари; повертаємо лише для читання, щоб зовнішній код не змінював список напряму

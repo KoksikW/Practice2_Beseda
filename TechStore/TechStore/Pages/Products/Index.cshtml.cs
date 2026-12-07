@@ -2,13 +2,20 @@ using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using TechStore.Data;
 using TechStore.Models;
 
 namespace TechStore.Pages.Products;
 
 public class IndexModel : PageModel
 {
-    // список товарів для відображення; заповнюється в обробнику OnGet
+    // контекст бази даних; його надає контейнер залежностей під час створення моделі сторінки
+    private readonly AppDbContext _db;
+
+    public IndexModel(AppDbContext db) => _db = db;
+
+    // список товарів для відображення; заповнюється в обробнику OnGetAsync
     public List<Product> ProductList { get; private set; } = new();
 
     // поточне подання: "table" або "cards"
@@ -23,16 +30,16 @@ public class IndexModel : PageModel
     public decimal AveragePrice { get; private set; }
     public decimal StockValue { get; private set; }
 
-    // параметр view з рядка запиту перемикає подання, параметр empty=true показує порожній список
-    public void OnGet(string? view, bool empty = false)
+    // асинхронний get-обробник: параметр view перемикає подання, параметр empty=true показує порожній список
+    public async Task OnGetAsync(string? view, bool empty = false)
     {
         // будь-яке значення, крім "cards", означає таблицю
         ViewMode = view == "cards" ? "cards" : "table";
 
         if (!empty)
         {
-            // дані беремо зі сховища; якщо задано пошук, лишаємо товари з відповідною назвою
-            ProductList = FindProducts();
+            // дані беремо з бази; якщо задано пошук, лишаємо товари з відповідною назвою
+            ProductList = await FindProductsAsync();
         }
 
         // підсумки обчислюємо лише для непорожнього списку (Average для порожнього кидає виняток)
@@ -45,29 +52,39 @@ public class IndexModel : PageModel
     }
 
     // іменований обробник видалення: викликається post-запитом із параметром handler=Delete
-    public IActionResult OnPostDelete(int id)
+    public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
+        // FindAsync шукає запис за первинним ключем
+        var product = await _db.Products.FindAsync(id);
+        if (product != null)
+        {
+            _db.Products.Remove(product);
+            // SaveChangesAsync виконує sql-команду delete
+            await _db.SaveChangesAsync();
+        }
+
         // повідомлення для сторінки, на яку виконаємо перенаправлення
-        TempData["Message"] = ProductStore.Remove(id) ? "Запис видалено." : "Запис не знайдено.";
+        TempData["Message"] = product != null ? "Запис видалено." : "Запис не знайдено.";
         // шаблон post-redirect-get: після зміни даних перенаправляємо на цю саму сторінку
         return RedirectToPage();
     }
 
     // іменований обробник експорту: get-запит із параметром handler=Export повертає файл csv
-    public IActionResult OnGetExport()
+    public async Task<IActionResult> OnGetExportAsync()
     {
         var ua = CultureInfo.GetCultureInfo("uk-UA");
         var sb = new StringBuilder();
 
         // перший рядок файлу: назви стовпців, розділювач «;»
-        sb.AppendLine("№;Назва;Категорія;Ціна, грн;Кількість;Додано;Опис");
+        sb.AppendLine("№;Назва;Артикул;Категорія;Ціна, грн;Кількість;Додано;Опис");
 
-        foreach (var p in FindProducts())
+        foreach (var p in await FindProductsAsync())
         {
             sb.AppendLine(string.Join(";",
                 p.Id,
                 CsvCell(p.Name),
-                CsvCell(p.CategoryName),
+                CsvCell(p.Sku),
+                CsvCell(p.Category?.Name),
                 p.Price.ToString("F2", ua),
                 p.Quantity,
                 p.AddedOn.ToString("dd.MM.yyyy"),
@@ -81,18 +98,19 @@ public class IndexModel : PageModel
         return File(bytes, "text/csv", "products.csv");
     }
 
-    // вибирає зі сховища товари, назва яких містить текст пошуку (без урахування регістру)
-    private List<Product> FindProducts()
+    // вибирає з бази товари разом із категорією (Include), за потреби відфільтровані за назвою, і сортує їх за назвою
+    private async Task<List<Product>> FindProductsAsync()
     {
-        var items = ProductStore.GetAll().AsEnumerable();
+        IQueryable<Product> query = _db.Products.Include(p => p.Category);
 
         if (!string.IsNullOrWhiteSpace(Search))
         {
             var text = Search.Trim();
-            items = items.Where(p => p.Name.Contains(text, StringComparison.OrdinalIgnoreCase));
+            // Contains перетворюється на sql-оператор like; регістр залежить від параметрів сортування бази
+            query = query.Where(p => p.Name.Contains(text));
         }
 
-        return items.ToList();
+        return await query.OrderBy(p => p.Name).ToListAsync();
     }
 
     // готує текст до запису в csv: значення з «;», лапками чи переносом рядка беремо в лапки

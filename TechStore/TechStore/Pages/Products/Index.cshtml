@@ -73,6 +73,7 @@ else
                 <tr>
                     <th>№</th>
                     <th>Назва</th>
+                    <th>Артикул</th>
                     <th>Категорія</th>
                     <th class="text-end">Ціна, грн</th>
                     <th class="text-end">Кількість</th>
@@ -88,7 +89,9 @@ else
                     <tr class="@(p.IsLowStock ? "table-warning" : "")">
                         <td>@p.Id</td>
                         <td>@p.Name</td>
-                        <td>@p.CategoryName</td>
+                        <td>@p.Sku</td>
+                        @* категорія завантажена з бази методом Include; оператор ?. захищає від null *@
+                        <td>@p.Category?.Name</td>
                         <td class="text-end">@p.Price.ToString("N2", ua)</td>
                         <td class="text-end">
                             @p.Quantity
@@ -118,7 +121,7 @@ else
             @* підсумковий рядок: значення обчислено в IndexModel засобами linq *@
             <tfoot class="table-light fw-semibold">
                 <tr>
-                    <td colspan="3">Усього записів: @Model.ProductList.Count</td>
+                    <td colspan="4">Усього записів: @Model.ProductList.Count</td>
                     <td class="text-end">Середня: @Model.AveragePrice.ToString("N2", ua)</td>
                     <td class="text-end">Разом: @Model.TotalQuantity</td>
                     <td colspan="3">Вартість залишків: @Model.StockValue.ToString("N2", ua) грн</td>
