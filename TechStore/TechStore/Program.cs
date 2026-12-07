@@ -30,6 +30,14 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // будуємо застосунок; після цього рядка нові сервіси вже не додаються
 var app = builder.Build();
 
+// під час запуску заповнюємо базу тестовими даними, якщо таблиці порожні (рівень 3)
+using (var scope = app.Services.CreateScope())
+{
+    // scope потрібен, бо контекст має час життя Scoped, а застосунок ще не обробляє запитів
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    DbInitializer.Seed(db);
+}
+
 // власний middleware: вимірює час обробки кожного запиту і записує його в журнал
 app.Use(async (context, next) =>
 {

@@ -60,6 +60,10 @@ public class Product
     [Display(Name = "Дата додавання")]
     public DateTime AddedOn { get; set; }
 
+    // ознака активності товару: нова властивість для другої міграції (рівень 3); за замовчуванням товар активний
+    [Display(Name = "Активний")]
+    public bool IsActive { get; set; } = true;
+
     // правило виділення з таблиці варіанта: менше 5 одиниць на складі означає «Закінчується»; властивість без set у базу не потрапляє
     [Display(Name = "Закінчується")]
     public bool IsLowStock => Quantity < 5;

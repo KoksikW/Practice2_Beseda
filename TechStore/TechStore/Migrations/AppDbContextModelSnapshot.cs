@@ -106,6 +106,9 @@ namespace TechStore.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -138,6 +141,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 9, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 1,
                             Description = "6 ядер, 12 потоків, сокет AM5",
+                            IsActive = true,
                             Name = "AMD Ryzen 5 7600",
                             Price = 8499m,
                             Quantity = 14,
@@ -149,6 +153,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 9, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 1,
                             Description = "10 ядер, сокет LGA1700",
+                            IsActive = true,
                             Name = "Intel Core i5-13400F",
                             Price = 8199m,
                             Quantity = 9,
@@ -160,6 +165,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 10, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 2,
                             Description = "8 ГБ GDDR6, для ігор у Full HD",
+                            IsActive = true,
                             Name = "NVIDIA GeForce RTX 4060",
                             Price = 15999m,
                             Quantity = 3,
@@ -171,6 +177,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 10, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 3,
                             Description = "формат mATX, сокет AM5, DDR5",
+                            IsActive = true,
                             Name = "ASUS PRIME B650M-K",
                             Price = 5799m,
                             Quantity = 11,
@@ -182,6 +189,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 10, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 4,
                             Description = "DDR5, 5600 МГц, один модуль",
+                            IsActive = true,
                             Name = "Kingston Fury Beast 16 ГБ",
                             Price = 2899m,
                             Quantity = 32,
@@ -193,6 +201,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 11, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 5,
                             Description = "SSD NVMe M.2, читання до 3500 МБ/с",
+                            IsActive = true,
                             Name = "Samsung 980 1 ТБ",
                             Price = 3999m,
                             Quantity = 18,
@@ -204,6 +213,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 6,
                             Description = "27 дюймів, IPS, Full HD, 75 Гц",
+                            IsActive = true,
                             Name = "LG 27MP400",
                             Price = 6299m,
                             Quantity = 4,
@@ -215,6 +225,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 11, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 7,
                             Description = "ігрова миша, 8000 DPI",
+                            IsActive = true,
                             Name = "Logitech G102",
                             Price = 899.50m,
                             Quantity = 25,
@@ -226,6 +237,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 11, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 7,
                             Description = "механічна клавіатура з RGB-підсвічуванням",
+                            IsActive = true,
                             Name = "Corsair K70 RGB Pro",
                             Price = 5499m,
                             Quantity = 7,
@@ -237,6 +249,7 @@ namespace TechStore.Migrations
                             AddedOn = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CategoryId = 5,
                             Description = "жорсткий диск 3,5 дюйма, 7200 об/хв",
+                            IsActive = true,
                             Name = "Seagate Barracuda 2 ТБ",
                             Price = 2299m,
                             Quantity = 2,
