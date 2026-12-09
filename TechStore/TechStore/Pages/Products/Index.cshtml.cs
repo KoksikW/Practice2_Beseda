@@ -51,24 +51,6 @@ public class IndexModel : PageModel
         }
     }
 
-    // іменований обробник видалення: викликається post-запитом із параметром handler=Delete
-    public async Task<IActionResult> OnPostDeleteAsync(int id)
-    {
-        // FindAsync шукає запис за первинним ключем
-        var product = await _db.Products.FindAsync(id);
-        if (product != null)
-        {
-            _db.Products.Remove(product);
-            // SaveChangesAsync виконує sql-команду delete
-            await _db.SaveChangesAsync();
-        }
-
-        // повідомлення для сторінки, на яку виконаємо перенаправлення
-        TempData["Message"] = product != null ? "Запис видалено." : "Запис не знайдено.";
-        // шаблон post-redirect-get: після зміни даних перенаправляємо на цю саму сторінку
-        return RedirectToPage();
-    }
-
     // іменований обробник експорту: get-запит із параметром handler=Export повертає файл csv
     public async Task<IActionResult> OnGetExportAsync()
     {

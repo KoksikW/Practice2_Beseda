@@ -1,18 +1,25 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using TechStore.Data;
 using TechStore.Models;
 
 namespace TechStore.Pages.Products;
 
 public class DetailsModel : PageModel
 {
-    // товар, який показує сторінка; заповнюється в OnGet
+    // контекст бази даних; його надає контейнер залежностей
+    private readonly AppDbContext _db;
+
+    public DetailsModel(AppDbContext db) => _db = db;
+
+    // товар, який показує сторінка; заповнюється в OnGetAsync
     public Product Product { get; private set; } = default!;
 
-    // номер товару береться з маршруту /Products/Details/{id}
-    public IActionResult OnGet(int id)
+    // номер товару береться з маршруту /Products/Details/{id}; Include підвантажує категорію
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        var product = ProductStore.Find(id);
+        var product = await _db.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Id == id);
 
         // товару з таким номером немає: повертаємо код 404
         if (product == null) return NotFound();
@@ -22,10 +29,10 @@ public class DetailsModel : PageModel
     }
 
     // іменований обробник кнопки «Додати до кошика»: post-запит із параметром handler=AddToCart
-    public IActionResult OnPostAddToCart(int id)
+    public async Task<IActionResult> OnPostAddToCartAsync(int id)
     {
         // перевіряємо, що товар існує
-        if (ProductStore.Find(id) == null) return NotFound();
+        if (!await _db.Products.AnyAsync(p => p.Id == id)) return NotFound();
 
         // повідомлення, яке макет покаже після перенаправлення
         TempData["Message"] = "Додано до кошика";

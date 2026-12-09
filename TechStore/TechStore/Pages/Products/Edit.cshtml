@@ -6,16 +6,23 @@
 
 <h1 class="h3">Редагування товару</h1>
 
-@* форма без action надсилається на ту саму адресу, тому номер товару лишається в маршруті *@
-<form method="post" class="col-md-6" novalidate>
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="card shadow-sm">
+    <div class="card-body">
+        @* форма без action надсилається на ту саму адресу, тому номер товару лишається в маршруті *@
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-    @* ті самі поля, що й на сторінці створення, – спільне часткове представлення *@
-    <partial name="_Form" for="Product" />
+            @* приховане поле з маркером паралельності: без нього початкове значення RowVersion було б null і кожне збереження завершувалося б конфліктом *@
+            <input type="hidden" asp-for="Product.RowVersion" />
 
-    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
-    <a asp-page="Index" class="btn btn-link">Скасувати</a>
-</form>
+            @* ті самі поля, що й на сторінці створення, – спільне часткове представлення *@
+            <partial name="_Form" for="Product" />
+
+            <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+            <a asp-page="Index" class="btn btn-link">Скасувати</a>
+        </form>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

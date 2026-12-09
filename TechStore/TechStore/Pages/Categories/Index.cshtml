@@ -4,26 +4,33 @@
     ViewData["Title"] = "Категорії";
 }
 
-<h1 class="h3">Категорії товарів</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Категорії товарів</h1>
+    <a asp-page="Create" class="btn btn-primary">Додати категорію</a>
+</div>
 
 <div class="table-responsive">
     <table class="table table-striped table-hover align-middle">
         <thead>
             <tr>
-                <th>№</th>
                 <th>Назва</th>
                 <th>Опис</th>
                 <th class="text-end">Товарів</th>
+                <th>Дії</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var c in Model.Rows)
             {
                 <tr>
-                    <td>@c.Id</td>
                     <td>@c.Name</td>
                     <td>@c.Description</td>
                     <td class="text-end">@c.ProductCount</td>
+                    <td class="text-nowrap">
+                        <a asp-page="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                        <a asp-page="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                        <a asp-page="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                    </td>
                 </tr>
             }
         </tbody>

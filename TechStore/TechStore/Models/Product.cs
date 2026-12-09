@@ -25,22 +25,19 @@ public class Product
     public string Sku { get; set; } = "";
 
     // зовнішній ключ на категорію (за угодою ім'я складається з назви навігаційної властивості та Id)
+    // Range(1, ...) замінює колишню перевірку CategoryName: у списку форми заглушка «оберіть категорію» має значення 0
+    [Range(1, int.MaxValue, ErrorMessage = "Оберіть категорію.")]
     [Display(Name = "Категорія")]
     public int CategoryId { get; set; }
 
     // навігаційна властивість: пов'язана категорія; тип Category? не вимагає її заповнення у формі
     public Category? Category { get; set; }
 
-    // назва категорії рядком; у базі не зберігається ([NotMapped]), потрібна сторінкам, що тимчасово працюють зі старим сховищем ProductStore (до дня 7)
-    [NotMapped]
-    [Required(ErrorMessage = "Оберіть категорію.")]
-    [Display(Name = "Категорія")]
-    public string CategoryName { get; set; } = "";
-
     // ціна товару в гривнях: більша за нуль; тип стовпця в базі задано явно
     [Required(ErrorMessage = "Поле «{0}» обов'язкове.")]
     [Range(0.01, 10000000, ErrorMessage = "Поле «{0}» має бути більшим за нуль.")]
     [Column(TypeName = "decimal(18,2)")]
+    [DisplayFormat(DataFormatString = "{0:N2}")]
     [Display(Name = "Ціна, грн")]
     public decimal Price { get; set; }
 
@@ -57,12 +54,17 @@ public class Product
 
     // дата додавання товару до вітрини
     [DataType(DataType.Date)]
+    [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy}")]
     [Display(Name = "Дата додавання")]
     public DateTime AddedOn { get; set; }
 
     // ознака активності товару: нова властивість для другої міграції (рівень 3); за замовчуванням товар активний
     [Display(Name = "Активний")]
     public bool IsActive { get; set; } = true;
+
+    // маркер паралельності: стовпець rowversion, який sql server змінює під час кожного оновлення рядка; EF Core додає його значення в умову WHERE команд UPDATE і DELETE
+    [Timestamp]
+    public byte[]? RowVersion { get; set; }
 
     // правило виділення з таблиці варіанта: менше 5 одиниць на складі означає «Закінчується»; властивість без set у базу не потрапляє
     [Display(Name = "Закінчується")]

@@ -6,17 +6,21 @@
 
 <h1 class="h3">Новий товар</h1>
 
-@* novalidate вимикає вбудовані повідомлення браузера, щоб помилки показувала бібліотека jQuery Validation; тег-хелпер форми сам додає приховане поле __RequestVerificationToken *@
-<form method="post" class="col-md-6" novalidate>
-    @* підсумок помилок рівня всієї форми (ключ порожній); порожній блок приховує стиль .validation-summary-valid *@
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+@* форма в картці Bootstrap; novalidate вимикає вбудовані повідомлення браузера, щоб помилки показувала бібліотека jQuery Validation; тег-хелпер форми сам додає приховане поле __RequestVerificationToken *@
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post" novalidate>
+            @* підсумок помилок рівня всієї форми (ключ порожній) *@
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-    @* поля форми винесено в спільне часткове представлення; атрибут for задає префікс імен Product.* *@
-    <partial name="_Form" for="Product" />
+            @* поля форми винесено в спільне часткове представлення; атрибут for задає префікс імен Product.* *@
+            <partial name="_Form" for="Product" />
 
-    <button type="submit" class="btn btn-primary">Зберегти</button>
-    <a asp-page="Index" class="btn btn-link">Скасувати</a>
-</form>
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+            <a asp-page="Index" class="btn btn-link">Скасувати</a>
+        </form>
+    </div>
+</div>
 
 @* підключаємо jquery validation і unobtrusive для клієнтської перевірки *@
 @section Scripts {

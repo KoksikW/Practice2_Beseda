@@ -1,0 +1,44 @@
+@page "{id:int}"
+@model TechStore.Pages.Products.DeleteModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Видалення товару";
+    var ua = CultureInfo.GetCultureInfo("uk-UA");
+}
+
+<h1 class="h3">Видалення товару</h1>
+
+@* попередження перед незворотною дією *@
+<div class="alert alert-warning" role="alert">
+    Ви справді хочете видалити цей товар? Цю дію неможливо скасувати.
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Назва</dt>
+            <dd class="col-sm-9">@Model.Product.Name</dd>
+
+            <dt class="col-sm-3">Артикул</dt>
+            <dd class="col-sm-9">@Model.Product.Sku</dd>
+
+            <dt class="col-sm-3">Категорія</dt>
+            <dd class="col-sm-9">@Model.Product.Category?.Name</dd>
+
+            <dt class="col-sm-3">Ціна</dt>
+            <dd class="col-sm-9">@Model.Product.Price.ToString("N2", ua) грн</dd>
+
+            <dt class="col-sm-3">Кількість</dt>
+            <dd class="col-sm-9">@Model.Product.Quantity</dd>
+
+            <dt class="col-sm-3">Додано</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(m => m.Product.AddedOn)</dd>
+        </dl>
+    </div>
+</div>
+
+@* видалення виконується лише post-запитом; номер товару лишається в маршруті, а тег-хелпер форми додає токен захисту від CSRF *@
+<form method="post" class="mt-3">
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-page="Index" class="btn btn-secondary">Скасувати</a>
+</form>
