@@ -13,12 +13,17 @@ public class DetailsModel : PageModel
 
     public DetailsModel(AppDbContext db) => _db = db;
 
-    // категорія, яку показує сторінка
+    // категорія разом зі своїми товарами; заповнюється в OnGetAsync
     public Category Category { get; private set; } = default!;
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var category = await _db.Categories.FirstOrDefaultAsync(c => c.Id == id);
+        // Include завантажує колекцію Products (жадібне завантаження); сторінка лише читає дані, тому AsNoTracking
+        var category = await _db.Categories
+            .Include(c => c.Products)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == id);
+
         if (category == null) return NotFound();
 
         Category = category;

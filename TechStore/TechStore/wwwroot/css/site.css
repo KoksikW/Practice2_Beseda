@@ -276,3 +276,28 @@ a:hover {
 .validation-summary-valid {
   display: none;
 }
+
+/* пагінація в кольорах сайту (за замовчуванням Bootstrap використовує синій) */
+.pagination .page-link {
+  color: var(--kolir-akcent-najtemnishyj);
+  border-color: var(--kolir-ramka);
+}
+
+.pagination .page-link:hover {
+  color: var(--kolir-akcent-najtemnishyj);
+  background-color: var(--kolir-fon-blok);
+}
+
+.pagination .page-link:focus {
+  box-shadow: 0 0 0 0.25rem rgba(170, 116, 209, 0.35);
+}
+
+.pagination .page-item.active .page-link {
+  color: #fff;
+  background-color: var(--kolir-akcent);
+  border-color: var(--kolir-akcent);
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #8a8392;
+}

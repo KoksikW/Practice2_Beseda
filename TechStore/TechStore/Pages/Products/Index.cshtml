@@ -17,40 +17,74 @@
     </div>
 }
 
-@* кількість записів у заголовку сторінки *@
-<h1>Товари (@Model.ProductList.Count)</h1>
+@* заголовок сторінки; кількість знайдених записів виводиться нижче, над таблицею *@
+<h1>Товари</h1>
 
 @* панель дій: перемикач подання, кнопка додавання та експорт у csv *@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    @* перемикач подання; asp-route-view додає параметр ?view=... до адреси, asp-route-search зберігає пошук *@
+    @* перемикач подання; asp-all-route-data додає всі поточні параметри (пошук, фільтри, сортування, розмір сторінки) і змінює лише view *@
     <div class="btn-group" role="group" aria-label="Подання">
         <a class="btn btn-outline-primary @(Model.ViewMode == "table" ? "active" : "")"
-           asp-page="/Products/Index" asp-route-view="table" asp-route-search="@Model.Search">Таблиця</a>
+           asp-page="/Products/Index" asp-all-route-data="@Model.Route(Model.CurrentSort, null, "table")">Таблиця</a>
         <a class="btn btn-outline-primary @(Model.ViewMode == "cards" ? "active" : "")"
-           asp-page="/Products/Index" asp-route-view="cards" asp-route-search="@Model.Search">Картки</a>
+           asp-page="/Products/Index" asp-all-route-data="@Model.Route(Model.CurrentSort, null, "cards")">Картки</a>
     </div>
 
     <a class="btn btn-primary" asp-page="Create">Додати товар</a>
 
-    @* asp-page-handler додає параметр ?handler=Export, за яким викликається метод OnGetExport *@
-    <a class="btn btn-outline-primary" asp-page-handler="Export" asp-route-search="@Model.Search">Експорт у CSV</a>
+    @* asp-page-handler додає параметр ?handler=Export, за яким викликається метод OnGetExportAsync; експортуються всі знайдені товари *@
+    <a class="btn btn-outline-primary" asp-page-handler="Export" asp-all-route-data="@Model.Route(Model.CurrentSort)">Експорт у CSV</a>
 </div>
 
-@* форма простого пошуку методом get: текст потрапляє в рядок запиту (?search=...) *@
-<form method="get" class="row g-2 mb-3">
+@* форма пошуку й фільтрації методом get: значення потрапляють у рядок запиту, тому сторінку можна додати в закладки *@
+<form method="get" class="row g-2 align-items-center mb-3">
     <input type="hidden" name="view" value="@Model.ViewMode" />
-    <div class="col-12 col-sm-8 col-md-5">
+    @if (!string.IsNullOrEmpty(Model.CurrentSort))
+    {
+        <input type="hidden" name="sortOrder" value="@Model.CurrentSort" />
+    }
+
+    <div class="col-12 col-md-4">
         <input asp-for="Search" class="form-control" placeholder="Пошук за назвою" />
     </div>
+
+    @* фільтр за пов'язаною сутністю: випадний список категорій із пунктом «Усі категорії» *@
+    <div class="col-12 col-md-3">
+        <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select" aria-label="Категорія">
+            <option value="">Усі категорії</option>
+        </select>
+    </div>
+
+    @* додатковий фільтр варіанта: лише товари, які є на складі *@
+    <div class="col-auto">
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="inStock" name="inStock" value="true" checked="@Model.InStock" />
+            <label class="form-check-label" for="inStock">Лише наявні на складі</label>
+        </div>
+    </div>
+
+    @* вибір розміру сторінки *@
+    <div class="col-auto">
+        <select name="pageSize" class="form-select" aria-label="Записів на сторінці">
+            @foreach (var size in Model.PageSizes)
+            {
+                <option value="@size" selected="@(size == Model.PageSize)">@size на сторінці</option>
+            }
+        </select>
+    </div>
+
     <div class="col-auto">
         <button type="submit" class="btn btn-primary">Знайти</button>
         <a class="btn btn-link" asp-page="/Products/Index" asp-route-view="@Model.ViewMode">Скинути</a>
     </div>
 </form>
 
+@* кількість знайдених записів над таблицею або картками *@
+<p class="mb-2">Знайдено: <strong>@Model.ProductList.TotalCount</strong></p>
+
 @if (Model.ProductList.Count == 0)
 {
-    <div class="alert alert-info">Записів немає</div>
+    <div class="alert alert-info">Нічого не знайдено</div>
 }
 else if (Model.ViewMode == "cards")
 {
@@ -71,10 +105,17 @@ else
         <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
-                    <th>Назва</th>
+                    @* заголовки Назва і Ціна, грн – посилання сортування; стрілка показує поточний напрям *@
+                    <th>
+                        <a class="text-reset text-decoration-none" asp-page="/Products/Index"
+                           asp-all-route-data="@Model.Route(Model.NameSort)">Назва @Model.NameArrow</a>
+                    </th>
                     <th>Артикул</th>
                     <th>Категорія</th>
-                    <th class="text-end">Ціна, грн</th>
+                    <th class="text-end">
+                        <a class="text-reset text-decoration-none" asp-page="/Products/Index"
+                           asp-all-route-data="@Model.Route(Model.PriceSort)">Ціна, грн @Model.PriceArrow</a>
+                    </th>
                     <th class="text-end">Кількість</th>
                     <th>Додано</th>
                     <th>Опис</th>
@@ -113,10 +154,10 @@ else
                     </tr>
                 }
             </tbody>
-            @* підсумковий рядок: значення обчислено в IndexModel засобами linq *@
+            @* підсумковий рядок: значення обчислено в IndexModel за всіма знайденими товарами *@
             <tfoot class="table-light fw-semibold">
                 <tr>
-                    <td colspan="3">Усього записів: @Model.ProductList.Count</td>
+                    <td colspan="3">Усього записів: @Model.ProductList.TotalCount</td>
                     <td class="text-end">Середня: @Model.AveragePrice.ToString("N2", ua)</td>
                     <td class="text-end">Разом: @Model.TotalQuantity</td>
                     <td colspan="3">Вартість залишків: @Model.StockValue.ToString("N2", ua) грн</td>
@@ -124,4 +165,24 @@ else
             </tfoot>
         </table>
     </div>
+}
+
+@* компонент Bootstrap Pagination; кожне посилання зберігає пошук, фільтри, сортування та розмір сторінки *@
+@if (Model.ProductList.TotalPages > 1)
+{
+    <nav aria-label="Сторінки списку товарів">
+        <ul class="pagination">
+            <li class="page-item @(Model.ProductList.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link" asp-page="/Products/Index"
+                   asp-all-route-data="@Model.Route(Model.CurrentSort, Model.ProductList.PageIndex - 1)">Попередня</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">@Model.ProductList.PageIndex з @Model.ProductList.TotalPages</span>
+            </li>
+            <li class="page-item @(Model.ProductList.HasNextPage ? "" : "disabled")">
+                <a class="page-link" asp-page="/Products/Index"
+                   asp-all-route-data="@Model.Route(Model.CurrentSort, Model.ProductList.PageIndex + 1)">Наступна</a>
+            </li>
+        </ul>
+    </nav>
 }
