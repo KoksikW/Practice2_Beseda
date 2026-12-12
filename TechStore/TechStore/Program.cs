@@ -27,6 +27,19 @@ builder.Services.AddRazorPages()
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// сесія: сервер зберігає вміст кошика між запитами; для зберігання даних сесії потрібен кеш (тут – у пам'яті застосунку)
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    // сесія закінчується після 30 хвилин без запитів
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    // файл cookie сесії недоступний для скриптів на сторінці
+    options.Cookie.HttpOnly = true;
+    // cookie потрібен для роботи кошика, тому не залежить від згоди на cookie
+    options.Cookie.IsEssential = true;
+    options.Cookie.Name = ".TechStore.Session";
+});
+
 // будуємо застосунок; після цього рядка нові сервіси вже не додаються
 var app = builder.Build();
 
@@ -77,6 +90,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 
 // визначаємо, яка кінцева точка відповідає адресі запиту
 app.UseRouting();
+
+// підключаємо сесію; вона має стояти до кінцевих точок, інакше сторінки не зможуть читати кошик
+app.UseSession();
 
 // перевіряємо права доступу до знайденої кінцевої точки
 app.UseAuthorization();

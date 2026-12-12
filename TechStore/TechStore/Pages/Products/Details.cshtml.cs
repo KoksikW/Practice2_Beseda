@@ -31,11 +31,27 @@ public class DetailsModel : PageModel
     // іменований обробник кнопки «Додати до кошика»: post-запит із параметром handler=AddToCart
     public async Task<IActionResult> OnPostAddToCartAsync(int id)
     {
-        // перевіряємо, що товар існує
-        if (!await _db.Products.AnyAsync(p => p.Id == id)) return NotFound();
+        var product = await _db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        if (product == null) return NotFound();
+
+        // кошик зберігається в сесії; inCart – скільки одиниць цього товару вже є в кошику
+        var cart = CartSession.Get(HttpContext.Session);
+        cart.TryGetValue(id, out var inCart);
+
+        // у кошик не можна покласти більше, ніж є на складі
+        if (inCart + 1 > product.Quantity)
+        {
+            TempData["Warning"] = product.Quantity == 0
+                ? $"Товару «{product.Name}» немає на складі."
+                : $"На складі лише {product.Quantity} шт. товару «{product.Name}»: більше додати не можна.";
+            return RedirectToPage(new { id });
+        }
+
+        cart[id] = inCart + 1;
+        CartSession.Save(HttpContext.Session, cart);
 
         // повідомлення, яке макет покаже після перенаправлення
-        TempData["Message"] = "Додано до кошика";
+        TempData["Message"] = $"Товар «{product.Name}» додано до кошика (у кошику: {inCart + 1}).";
 
         // повертаємося на ту саму сторінку, передаючи номер товару в маршруті
         return RedirectToPage(new { id });

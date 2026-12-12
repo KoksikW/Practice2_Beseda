@@ -1,0 +1,77 @@
+@page
+@model TechStore.Pages.Cart.IndexModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Кошик";
+    var ua = CultureInfo.GetCultureInfo("uk-UA");
+}
+
+<h1 class="h3">Кошик</h1>
+
+@if (Model.Lines.Count == 0)
+{
+    <div class="alert alert-info">Кошик порожній. Додайте товари з каталогу.</div>
+    <a class="btn btn-primary" asp-page="/Products/Index">До каталогу</a>
+}
+else
+{
+    @* таблиця в div.table-responsive: на вузьких екранах з'являється горизонтальна прокрутка *@
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th class="text-end">Ціна, грн</th>
+                    <th>Кількість</th>
+                    <th class="text-end">Сума, грн</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td>
+                            <a asp-page="/Products/Details" asp-route-id="@line.Product.Id">@line.Product.Name</a>
+                            <div class="small text-muted">@line.Product.Sku, @line.Product.Category?.Name</div>
+                        </td>
+                        <td class="text-end">@line.Product.Price.ToString("N2", ua)</td>
+                        <td>
+                            @* форма зміни кількості; novalidate, щоб перевірку виконував сервер; номер товару передається в маршруті *@
+                            <form method="post" asp-page-handler="Update" asp-route-id="@line.Product.Id" class="d-flex gap-2" novalidate>
+                                <input type="number" name="quantity" value="@line.Quantity" min="1" max="@line.Product.Quantity"
+                                       class="form-control form-control-sm" style="max-width: 90px;" aria-label="Кількість" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Змінити</button>
+                            </form>
+                            @if (line.Quantity > line.Product.Quantity)
+                            {
+                                <div class="small text-danger">Доступно на складі: @line.Product.Quantity</div>
+                            }
+                        </td>
+                        <td class="text-end">@line.Sum.ToString("N2", ua)</td>
+                        <td class="text-end">
+                            <form method="post" asp-page-handler="Remove" asp-route-id="@line.Product.Id">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light fw-semibold">
+                <tr>
+                    <td>Позицій: @Model.Lines.Count, одиниць: @Model.TotalQuantity</td>
+                    <td colspan="2" class="text-end">Разом до сплати:</td>
+                    <td class="text-end">@Model.Total.ToString("N2", ua)</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-secondary" asp-page="/Products/Index">Продовжити покупки</a>
+        <form method="post" asp-page-handler="Clear">
+            <button type="submit" class="btn btn-outline-danger">Очистити кошик</button>
+        </form>
+    </div>
+}

@@ -5,6 +5,9 @@
     // повертає клас active, якщо поточна сторінка належить до вказаного розділу
     string Active(string path) =>
         current.StartsWith(path, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+
+    // кількість одиниць товару в кошику (з сесії) для лічильника біля пункту «Кошик»
+    var cartCount = CartSession.Count(Context.Session);
 }
 
 <ul class="navbar-nav me-auto mb-2 mb-md-0">
@@ -25,5 +28,14 @@
     </li>
     <li class="nav-item">
         <a class="nav-link @Active("/Contacts")" asp-area="" asp-page="/Contacts">Контакти</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @Active("/Cart")" asp-area="" asp-page="/Cart/Index">
+            Кошик
+            @if (cartCount > 0)
+            {
+                <span class="badge rounded-pill bg-light text-dark ms-1">@cartCount</span>
+            }
+        </a>
     </li>
 </ul>
