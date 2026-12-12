@@ -17,7 +17,8 @@ else
 {
     @* таблиця в div.table-responsive: на вузьких екранах з'являється горизонтальна прокрутка *@
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        @* min-width не дає таблиці стискатися на вузьких екранах: замість цього з'являється горизонтальна прокрутка *@
+        <table class="table table-striped align-middle" style="min-width: 640px;">
             <thead>
                 <tr>
                     <th>Товар</th>
@@ -39,9 +40,10 @@ else
                         <td>
                             @* форма зміни кількості; novalidate, щоб перевірку виконував сервер; номер товару передається в маршруті *@
                             <form method="post" asp-page-handler="Update" asp-route-id="@line.Product.Id" class="d-flex gap-2" novalidate>
+                                @* фіксована ширина поля (flex-shrink-0), щоб число кількості було видно на будь-якій ширині екрана *@
                                 <input type="number" name="quantity" value="@line.Quantity" min="1" max="@line.Product.Quantity"
-                                       class="form-control form-control-sm" style="max-width: 90px;" aria-label="Кількість" />
-                                <button type="submit" class="btn btn-sm btn-outline-primary">Змінити</button>
+                                       class="form-control form-control-sm text-center flex-shrink-0" style="width: 80px;" aria-label="Кількість" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Змінити</button>
                             </form>
                             @if (line.Quantity > line.Product.Quantity)
                             {
