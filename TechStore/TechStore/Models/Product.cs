@@ -33,9 +33,9 @@ public class Product
     // навігаційна властивість: пов'язана категорія; тип Category? не вимагає її заповнення у формі
     public Category? Category { get; set; }
 
-    // ціна товару в гривнях: більша за нуль; тип стовпця в базі задано явно
+    // ціна товару в гривнях: від 0,01 до 10 000 000; тип стовпця в базі задано явно
     [Required(ErrorMessage = "Поле «{0}» обов'язкове.")]
-    [Range(0.01, 10000000, ErrorMessage = "Поле «{0}» має бути більшим за нуль.")]
+    [Range(0.01, 10000000, ErrorMessage = "Поле «{0}» має бути від {1} до {2}.")]
     [Column(TypeName = "decimal(18,2)")]
     [DisplayFormat(DataFormatString = "{0:N2}")]
     [Display(Name = "Ціна, грн")]
