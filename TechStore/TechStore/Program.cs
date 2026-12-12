@@ -73,6 +73,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// для відповідей без тіла (404, 400 тощо) показуємо власну сторінку замість порожньої сторінки браузера; код стану відповіді зберігається
+app.UseStatusCodePagesWithReExecute("/StatusCode", "?code={0}");
+
 // перенаправляємо запити з http на https (код стану 307)
 app.UseHttpsRedirection();
 // віддаємо статичні файли з папки wwwroot і завершуємо обробку, якщо файл знайдено
